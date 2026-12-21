@@ -1,136 +1,163 @@
 openapi: 3.0.0
-
 info:
-  title: Contact Manager API
+  description: This is the API documentation for the COP 4331 Contact Manager App
   version: 1.0.0
+  title: Contact Manager API
+  contact:
+    email: ja055138@ucf.edu
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+
+servers:
+  - url: http://167.99.13.14/Contact-Manager
 
 paths:
   /api/auth/register.php:
     post:
+      tags:
+        - Auth
       summary: Register a new user
+      operationId: dlregister
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
-              required:
-                - username
-                - password
-                - password_confirmation
-              properties:
-                username:
-                  type: string
-                  example: "KevinG"
-                password:
-                  type: string
-                  format: password
-                  example: "pass123"
-                password_confirmation:
-                  type: string
-                  format: password
-                  example: "pass123"
+              $ref: '#/components/schemas/register'
       responses:
-        "201":
-          description: User created successfully
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  error: 
-                    type: string 
+        "200":
+          description: "User successful created"
         "400":
-          description: Registration error
+          description: "Registration error"
         "405":
-          description: Method not allowed
+          description: "Method not allowed"
         "409":
-          description: Username taken
+          description: "User in database already"
         "500":
-          description: SQL error
+          description: "Internal server error"
 
   /api/auth/login.php:
     post:
-      summary: Login user
+      tags:
+        - Auth
+      summary: Register a new user
+      operationId: dllogin
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
-              required:
-                - username
-                - password
-              properties:
-                username:
-                  type: string
-                  example: "KevinG"
-                password:
-                  type: string
-                  example: "pass123"
+              $ref: '#/components/schemas/login'
       responses:
         "200":
-          description: Login successful
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  id:
-                    type: integer
-                  username:
-                    type: string
-                  error: 
-                    type: string
+          description: "Login successful"
         "400":
-          description: Username and password are required
+          description: "Username and password are required"
         "401":
-          description: Invalid username or password
+          description: "Invalid username or password"
         "405":
-          description: Method not allowed
+          description: "Method not allowed"
+        "500":
+          description: "Internal server error" 
 
   /api/auth/logout.php:
     post:
-      summary: Logout user
+      tags:
+        - Auth
+      summary: Register a new user
+      operationId: dllogout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/logout'
       responses:
         "200":
-          description: Logout successful
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  error:
-                    type: string
-
+          description: "User successful logged out"
+        "500":
+          description: "Internal server error"
+  
   /api/auth/session.php:
     get:
-      summary: Check current user session
+      tags:
+        - Auth
+      summary: Register a new user
+      operationId: dlsession
       responses:
         "200":
-          description: User is logged in
+          description: "Session started"
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  id:
-                    type: integer
-                  username:
-                    type: string
-                  error:
-                    type: string
-
+                $ref: '#/components/schemas/session'
         "401":
-          description: User is not logged in
+          description: "User not logged in"
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  error:
-                    type: string
+                $ref: '#/components/schemas/sessionError'
+        "500":
+          description: "Internal server error"
+          
+
+components:
+  schemas:
+    register:
+      type: object
+      required:
+        - username
+        - password
+        - password_confirmation
+      properties:
+        username:
+          type: string
+          example: "GaryC"
+        password:
+          type: string
+          format: password
+          example: "password123"
+        password_confirmation:
+          type: string
+          format: password
+          example: "password123"
+    login:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+          example: "KevinG"
+        password:
+          type: string
+          example: "password123"
+    logout:
+      type: object
+      properties:
+        success:
+          type: boolean
+        error:
+          type: string
+    session:
+      type: object
+      required:
+        - id
+        - username
+      properties:
+        id:
+          type: integer
+          example: 6
+        username:
+          type: string
+          example: "KevinG"
+        error:
+          type: string
+    sessionError:
+      type: object
+      properties: 
+        error:
+          type: string
+          example: Unauthorized access

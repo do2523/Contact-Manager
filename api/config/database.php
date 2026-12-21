@@ -1,9 +1,9 @@
 <?php
 
 $host = "localhost";
-$username = "root";
-$password = "";
-$database = "login_db";
+$username = "contact_app";
+$password = "choose-a-password";
+$database = "contact_manager";
 
 // Create MySQL connection
 $mysqli = new mysqli(hostname: $host, username: $username, password: $password, database: $database);

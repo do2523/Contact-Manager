@@ -1,0 +1,11 @@
+ = json_decode(file_get_contents("php://input"), true);
+
+$userId = $data["user_id"] ?? null;
+
+// Validate user_id
+if (/* user_id missing */) {
+    // Return 400 error
+    exit;
+}
+
+/

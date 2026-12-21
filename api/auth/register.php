@@ -2,7 +2,7 @@
 
 header("Content-Type: application/json");
 
-$mysqli = require_once "../../config/database.php";
+$mysqli = require_once "../config/database.php";
 
 // Only allow POST requests
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
@@ -71,14 +71,15 @@ if(!$stmt -> prepare($sql))
 $stmt -> bind_param("ss", $data["username"], $password_hash);
 
 // TODO: Return success response
-if($stmt -> execute())
-    {
+try
+{
+	$stmt -> execute();
         echo json_encode(["success" => true, "error" => ""]);
         exit;
-    }
-else
-    {
-        if($mysqli -> errno === 1062)
+}
+catch(mysqli_sql_exception $e)
+{
+	if($mysqli -> errno === 1062)
             {
                 http_response_code(409);
                 echo json_encode(["error" => "Username is taken"]);
@@ -90,5 +91,4 @@ else
             }
         exit;
     }
-
 ?>

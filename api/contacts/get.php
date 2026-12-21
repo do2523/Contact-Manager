@@ -1,44 +1,97 @@
-<?php
+    <?php
 
-header("Content-Type: application/json");
+    error_reporting(E_ALL);
+    ini_set('display_errors', 1);
 
-require_once "../db.php";
+    header("Content-Type: application/json");
 
-$data = json_decode(file_get_contents("php://input"), true);
+    session_start();
 
-$userId = $data["user_id"] ?? null;
-
-// Validate user_id
-if (/* user_id missing */) {
-    // Return 400 error
-    exit;
+    if ($_SERVER["REQUEST_METHOD"] !== "GET") {
+    returnWithError("Method not allowed", 405);
 }
 
-// Prepare SELECT query
-// IMPORTANT: only return contacts belonging to this user
-$stmt = $conn->prepare(
-    // SELECT ...
-    // FROM contacts
-    // WHERE user_id = ?
-);
+    if (!isset($_SESSION["user_id"])) {
+        returnWithError("Not logged in", 401);
+    }
 
-// Bind user_id
+    $UserID = $_SESSION["user_id"];
 
+    // Connect to database
+    $conn = require_once "../config/database.php";
 
-// Execute query
-
-
-// Get result
+    if ($conn->connect_error)
+    {
+        returnWithError($conn->connect_error, 500);
+    }
 
 
-$contacts = [];
+    // Prepare SELECT query
+    $stmt = $conn->prepare(
+        "SELECT ContactID, UserID, FirstName, LastName, Email, Phone, DateCreated
+        FROM contacts
+        WHERE UserID = ?"
+    );
 
-// Loop through result rows
-while (/* rows still exist */) {
-    // Add each contact to $contacts
-}
+    if (!$stmt)
+    {
+        returnWithError("Prepare failed: " . $conn->error, 500);
+    }
 
-// Return contacts as JSON
+    // Bind UserID
+    $stmt->bind_param("i", $UserID);
 
+    // Execute query
+    if (!$stmt->execute())
+    {
+        returnWithError("Execute failed: " . $stmt->error, 500);
+    }
 
-?>
+    // Get result
+    $result = $stmt->get_result();
+
+    $contacts = array();
+
+    // Loop through results
+    while ($row = $result->fetch_assoc())
+    {
+        $contacts[] = array(
+            "ContactID" => (int)$row["ContactID"],
+            "UserID" => (int)$row["UserID"],
+            "FirstName" => $row["FirstName"],
+            "LastName" => $row["LastName"],
+            "Phone" => $row["Phone"],
+            "Email" => $row["Email"],
+            "DateCreated" => $row["DateCreated"]
+        );
+    }
+
+    // Close connection
+    $stmt->close();
+    $conn->close();
+
+    // Return results
+    returnWithSuccess($contacts);
+
+    function returnWithError($err, $statusCode = 400)
+    {
+        http_response_code($statusCode);
+
+        echo json_encode(array(
+            "contacts" => array(),
+            "error" => $err
+        ));
+
+        exit;
+    }
+
+    function returnWithSuccess($contacts)
+    {
+        echo json_encode(array(
+            "contacts" => $contacts,
+            "error" => ""
+        ));
+
+        exit;
+    }
+    ?>
