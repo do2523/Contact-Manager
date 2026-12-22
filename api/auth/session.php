@@ -40,5 +40,3 @@ else
             "username" => $user["Username"],
             "error" => ""));
     }
-?>
-?>

@@ -88,8 +88,8 @@
         els.welcomeMsg.textContent = `Hi, ${user.username}`;
       }
     } catch (err) {
-      // Fail open during development so a missing session endpoint doesn't
-      // lock the team out of the contacts page before auth is finished.
+      // 401 means no active session: send the visitor back to log in.
+      if (err.status === 401) window.location.href = "index.html";
     }
   }
 

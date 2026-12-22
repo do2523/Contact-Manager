@@ -64,23 +64,6 @@
     return sessionRequest;
   }
 
-  async function getUserId() {
-    // Authentication is disabled temporarily while the contacts API is tested.
-    // Restore the session lookup below when login is wired up on the server.
-    // try {
-    //   const user = await getSessionUser();
-    //   const userId = user.id ?? user.ID;
-    //   if (userId) return userId;
-    // } catch (error) {
-    //   // Continue to the development fallback.
-    // }
-    //
-    // const userId = new URLSearchParams(window.location.search).get("UserID");
-    // if (userId) return userId;
-
-    return "1";
-  }
-
   window.AuthApi = {
     session: getSessionUser,
     login: (payload) =>
